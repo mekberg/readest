@@ -1,6 +1,6 @@
 import type { LanguageModel, EmbeddingModel } from 'ai';
 
-export type AIProviderName = 'ollama' | 'ai-gateway' | 'openrouter';
+export type AIProviderName = 'ollama' | 'ai-gateway' | 'openrouter' | 'anthropic';
 
 export interface AIProvider {
   id: AIProviderName;
@@ -33,6 +33,20 @@ export interface AISettings {
   openrouterBaseUrl?: string;
   openrouterModel?: string;
   openrouterEmbeddingModel?: string;
+
+  // Anthropic (Claude) — direct Messages API with the user's own key.
+  // No embedding model; used for chat/recap text generation only.
+  anthropicApiKey?: string;
+  anthropicBaseUrl?: string;
+  anthropicModel?: string;
+
+  /**
+   * "Catch me up" recap. Unlike the grounded chat assistant, this leans on
+   * the model's world-knowledge of well-known books, bounded to the current
+   * reading position. `recapProvider` defaults to 'anthropic' when an
+   * Anthropic key is set; otherwise it falls back to the main `provider`.
+   */
+  recapProvider?: AIProviderName;
 
   spoilerProtection: boolean;
   maxContextChunks: number;

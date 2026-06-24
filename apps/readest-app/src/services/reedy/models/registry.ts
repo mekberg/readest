@@ -120,6 +120,8 @@ function chatModelIdFor(settings: AISettings): string {
       );
     case 'openrouter':
       return settings.openrouterModel || 'openai/gpt-4o-mini';
+    case 'anthropic':
+      return settings.anthropicModel || 'claude-opus-4-8';
   }
 }
 
@@ -173,5 +175,9 @@ function embeddingModelIdFor(settings: AISettings): string {
       return settings.aiGatewayEmbeddingModel || 'openai/text-embedding-3-small';
     case 'openrouter':
       return settings.openrouterEmbeddingModel || 'openai/text-embedding-3-small';
+    case 'anthropic':
+      throw new Error(
+        'Anthropic has no embedding model. Choose Ollama, AI Gateway, or OpenRouter for indexing.',
+      );
   }
 }

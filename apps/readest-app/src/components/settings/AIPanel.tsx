@@ -100,6 +100,12 @@ const AIPanel: React.FC = () => {
   const [openrouterFetchingModels, setOpenrouterFetchingModels] = useState(false);
   const [openrouterModelsError, setOpenrouterModelsError] = useState('');
 
+  // ---- Anthropic (Claude) state ----
+  const [anthropicKey, setAnthropicKey] = useState(aiSettings.anthropicApiKey ?? '');
+  const [anthropicModel, setAnthropicModel] = useState(
+    aiSettings.anthropicModel ?? DEFAULT_AI_SETTINGS.anthropicModel ?? '',
+  );
+
   const savedCustomModel = aiSettings.aiGatewayCustomModel ?? '';
   const savedModel = aiSettings.aiGatewayModel ?? DEFAULT_AI_SETTINGS.aiGatewayModel ?? '';
   const isCustomModelSaved = savedCustomModel.length > 0;
@@ -288,6 +294,23 @@ const AIPanel: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openrouterEmbeddingModel]);
 
+  // ---- Anthropic save effects ----
+  useEffect(() => {
+    if (!isMounted.current) return;
+    if (anthropicKey !== (aiSettings.anthropicApiKey ?? '')) {
+      saveAiSetting('anthropicApiKey', anthropicKey);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [anthropicKey]);
+
+  useEffect(() => {
+    if (!isMounted.current) return;
+    if (anthropicModel !== (aiSettings.anthropicModel ?? '')) {
+      saveAiSetting('anthropicModel', anthropicModel);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [anthropicModel]);
+
   // Get the effective model ID to use (either selected or custom)
   const getEffectiveModelId = useCallback(() => {
     if (selectedModel === CUSTOM_MODEL_VALUE && customModelStatus === 'valid') {
@@ -382,6 +405,8 @@ const AIPanel: React.FC = () => {
         openrouterBaseUrl: openrouterUrl,
         openrouterModel,
         openrouterEmbeddingModel,
+        anthropicApiKey: anthropicKey,
+        anthropicModel,
       };
       const aiProvider = getAIProvider(testSettings);
       const isHealthy = await aiProvider.healthCheck();
@@ -441,6 +466,16 @@ const AIPanel: React.FC = () => {
             className='radio'
             checked={provider === 'openrouter'}
             onChange={() => setProvider('openrouter')}
+            disabled={!enabled}
+          />
+        </SettingsRow>
+        <SettingsRow label={_('Anthropic (Claude)')} asLabel>
+          <input
+            type='radio'
+            name='ai-provider'
+            className='radio'
+            checked={provider === 'anthropic'}
+            onChange={() => setProvider('anthropic')}
             disabled={!enabled}
           />
         </SettingsRow>
@@ -738,6 +773,50 @@ const AIPanel: React.FC = () => {
                 'Optional. Leave blank if your endpoint does not support embeddings — chat will still work but RAG features will be unavailable.',
               )}
             </span>
+          </div>
+        </BoxedList>
+      )}
+
+      {provider === 'anthropic' && (
+        <BoxedList
+          title={_('Anthropic Configuration')}
+          description={_(
+            'Use your own Anthropic (Claude) API key — best for personal use, and the default for the "Catch me up" recap. Note: Anthropic has no embedding model, so book indexing (RAG) needs another provider.',
+          )}
+          className={disabledSection}
+        >
+          <div className='flex flex-col gap-2 pe-4 py-3'>
+            <div className='flex w-full items-center justify-between'>
+              <SettingLabel>{_('API Key')}</SettingLabel>
+              <a
+                href='https://console.anthropic.com/settings/keys'
+                target='_blank'
+                rel='noopener noreferrer'
+                className={clsx('link text-xs', !enabled && 'pointer-events-none')}
+              >
+                {_('Get Key')}
+              </a>
+            </div>
+            <input
+              type='password'
+              className='input input-bordered input-sm w-full'
+              value={anthropicKey}
+              onChange={(e) => setAnthropicKey(e.target.value)}
+              placeholder='sk-ant-...'
+              disabled={!enabled}
+              autoComplete='off'
+            />
+          </div>
+          <div className='flex flex-col gap-2 pe-4 py-3'>
+            <SettingLabel>{_('Model')}</SettingLabel>
+            <input
+              type='text'
+              className='input input-bordered input-sm w-full'
+              value={anthropicModel}
+              onChange={(e) => setAnthropicModel(e.target.value)}
+              placeholder='claude-opus-4-8'
+              disabled={!enabled}
+            />
           </div>
         </BoxedList>
       )}

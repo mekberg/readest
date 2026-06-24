@@ -34,6 +34,9 @@ export const DEFAULT_AI_SETTINGS: AISettings = {
   openrouterModel: '',
   openrouterEmbeddingModel: '',
 
+  anthropicBaseUrl: 'https://api.anthropic.com/v1',
+  anthropicModel: 'claude-opus-4-8',
+
   spoilerProtection: true,
   maxContextChunks: 10,
   indexingMode: 'on-demand',

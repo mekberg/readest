@@ -238,6 +238,10 @@ function embeddingModelIdFor(settings: AISettings): string {
       return settings.aiGatewayEmbeddingModel || 'openai/text-embedding-3-small';
     case 'openrouter':
       return settings.openrouterEmbeddingModel || 'openai/text-embedding-3-small';
+    case 'anthropic':
+      throw new Error(
+        'Anthropic has no embedding model. Choose Ollama, AI Gateway, or OpenRouter for indexing.',
+      );
   }
 }
 
